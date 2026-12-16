@@ -47,7 +47,7 @@ C YW 02/14/2019 Check height greater than merchL (it was checking minLen before)
 C YW 09/24/2019 R08 prod 08 uses MTOPP (DIB), so changed to use COEFFS to get sawHt (same as PROD8 subroutine)
 ! YW 2021/06/21 Comment out the subroutine iisnan(x,res). It is not used and cause compile error on some system (Mac).
 ! YW 2023/06/12 Modified r9cuft to avoid the number is off the limit
-! YW 2026/12/11 Modified r9ht to avoid the number Yis off the limit
+! YW 2026/12/11 Modified r9ht to avoid the number Y is off the limit
 C-------------------------------------------------------------------------
 C  This subroutine is designed for use with the VOLLIB routines in 
 C  the National Volume Estimator Library.  It returns arrays filled 
@@ -1013,10 +1013,10 @@ c-----Set combined variables
       W=(c+e/dbhib**3)/(1-G)
       X=(1.0-4.5/totht)**p
       !To avoid the Y is less and 2^-126 (YW 2023/06/12)
-      IF((1.0-17.3/totht).LT.0.005748.AND.p.GT.14)THEN
-          Y = 0
+      IF((totht-17.3).LE.0.2.AND.p.GT.16.0)THEN
+          Y = 0.0
       ELSE
-          Y=(1.0-17.3/totht)**p
+          Y= (1.0-17.3/totht)**p
       ENDIF
       Z=(dbhib**2-dib17**2)/(X-Y)
       T= dbhib**2 - Z * X
@@ -1138,6 +1138,7 @@ C  for inside-bark calculations.
       real      r,c,e,p,b,a,totHt,dbhIb,dib17
       real      Is,Ib,It,Im,StTot
       REAL Ds,Db,Dt
+      REAL Y
 !======================================================================      
 
 !...  reassign the coefficients to local variables to keep things tidy   		
@@ -1211,10 +1212,16 @@ C-----Get DIB at specified height
      &   (1-(1-4.5/TOTHT)**R)))
       ENDIF
       IF(Ib.EQ.1.0)THEN
+          !To avoid the Y is less and 2^-126 (YW 2023/06/12)
+          IF((totht-17.3).LE.0.2.AND.p.GT.16.0)THEN
+             Y = 0.0
+          ELSE
+             Y= (1.0-17.3/totht)**p
+          ENDIF
         Db = (DBHIB**2-(DBHIB**2-DIB17**2)*
      &   ((1-4.5/TOTHT)**P
      &     -(1-stemHt/TOTHT)**P)/((1-4.5/TOTHT)
-     &   **P-(1-17.3/TOTHT)**P))
+     &   **P-Y))
       ENDIF
       IF(It.EQ.1.0)THEN
         Dt = (DIB17**2*(B*(((stemHt-17.3)/
@@ -1284,11 +1291,11 @@ c-----Set combined variables
       G=(1.0-4.5/totHt)**r
       W=(c+e/dbhIb**3)/(1-G)
       X=(1.0-4.5/totHt)**p
-      !Avoid extremly small Y
-      IF((1.0-17.3/totHt).LT.0.005748.AND.p.GT.14.0)THEN
+      !To avoid the Y is less and 2^-126 (YW 2023/06/12)
+      IF((totht-17.3).LE.0.2.AND.p.GT.16.0)THEN
           Y = 0.0
       ELSE
-          Y=(1.0-17.3/totHt)**p
+          Y= (1.0-17.3/totht)**p
       ENDIF
       Z=(dbhIb**2-dib17**2)/(X-Y)
 

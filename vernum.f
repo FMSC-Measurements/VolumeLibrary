@@ -141,6 +141,7 @@ C          Added equation for blackjack 301HAB0122, 302HAB0122 and yellow pine 3
 !20261201 Modified VOLINITNVB for biomass adjustment based on merch volume for cruise VOLEQ 
 !20261208 Modified nsvb.f for topwood log olume calculation to have merch height greater than min merch length.
 !20261210 Modified r9ht subroutine to avoid the number Y is off the limit    
+!20261216 Modified r9clark.f to avoid the number Y out of limit for small trees and also profile.f taper DIB is in reasonable range od DBH.
       
 !...  Contains the volume library version number
 !...  This is simply the date of the latest release/version
@@ -171,7 +172,7 @@ C          Added equation for blackjack 301HAB0122, 302HAB0122 and yellow pine 3
 !   15    FORMAT (A)   
 !   		END IF
 
-      VERSION = 20261210  
+      VERSION = 20261216  
       RETURN
       END SUBROUTINE VERNUM
       
@@ -204,7 +205,7 @@ C          Added equation for blackjack 301HAB0122, 302HAB0122 and yellow pine 3
 !   15    FORMAT (A)   
 !   		END IF
 
-      VERSION = 20261210
+      VERSION = 20261216
       RETURN
       END SUBROUTINE VERNUM2
 
@@ -227,7 +228,7 @@ C          Added equation for blackjack 301HAB0122, 302HAB0122 and yellow pine 3
 
 !---------------------------------------------------------------------
      
-      VERSION = 20261210
+      VERSION = 20261216
       
       PRINT     '(I8)', VERSION
       RETURN
@@ -240,6 +241,6 @@ C     R program need subroutine name to be all lower case
       !DEC$ ATTRIBUTES C, REFERENCE, ALIAS:'vernum_r_'::vernum_r
 
       integer version
-      version = 20261210
+      version = 20261216
       return
       end subroutine vernum_r

@@ -1399,6 +1399,8 @@ C Added to test for BEH equation in profile(09/12/13 YW)
         CALL R4MATTAPER(VOLEQ,DBHOB,HTTOT,STUMPD,BUTTCF,CF0,B,
      + HT2,DIB,ERRFLAG )  
       ENDIF
+! Check DIB limit for very big number (20261214)
+      IF(DIB.GT.DBHOB*1.5) DIB = DBHOB
 
       RETURN
       END
