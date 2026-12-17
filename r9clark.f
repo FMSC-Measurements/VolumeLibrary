@@ -985,6 +985,7 @@ C  for inside-bark calculations.
 !...  Local variables     
       real      r,c,e,p,b,a,totHt,dbhIb,dib17
       REAL V1,V2,V3
+      REAL YL, YU
 !======================================================================
       V1 = 0.0
       V2 = 0.0
@@ -1027,6 +1028,18 @@ c-----Set combined variables
       L3=max(lowrHt,17.3)
       U3=min(totht,upprHt)
 
+      !To avoid the YL and YU are out of range (20261217)
+      IF((totht-L2).LE.0.2.AND.p.GT.16.0)THEN
+          YL = 0.0
+      ELSE
+          YL= (1.0-L2/totht)**p
+      ENDIF
+      IF((totht-U2).LE.0.2.AND.p.GT.16.0)THEN
+          YU = 0.0
+      ELSE
+          YU= (1.0-U2/totht)**p
+      ENDIF
+      
 c-----Set indicator variables
       if(lowrHt.lt.4.5) then
         I1=1.0
@@ -1079,13 +1092,16 @@ C     &        /(totHt-17.3)**2))
      &        -(1-U1/totht)**r * (totht - U1))/(r+1))
       ENDIF
       IF(I2.GT.0.AND.I3.GT.0) THEN
-          !to avoid number (1-U2/totHt)**p off limit (YW 2023/06/12)
-          IF((1-U2/totHt).LT.0.005748.AND.p.GT.14)THEN
-              V2 = T*(U2-L2)+Z*((1-L2/totHt)**p*(totHt-L2))/(p+1)
-          ELSE
-              V2 = T*(U2-L2)+Z*((1-L2/totHt)**p*(totHt-L2)
-     &        -(1-U2/totHt)**p*(totHt-U2))/(p+1)
-          ENDIF
+          !Fix the number out of range again 20261217
+          V2 = T*(U2-L2)+Z*(YL*(totHt-L2)
+     &        -YU*(totHt-U2))/(p+1)
+          
+c          IF((1-U2/totHt).LT.0.005748.AND.p.GT.14)THEN
+c              V2 = T*(U2-L2)+Z*((1-L2/totHt)**p*(totHt-L2))/(p+1)
+c          ELSE
+c              V2 = T*(U2-L2)+Z*((1-L2/totHt)**p*(totHt-L2)
+c     &        -(1-U2/totHt)**p*(totHt-U2))/(p+1)
+c          ENDIF
       ENDIF
       IF(I4.GT.0)THEN
           V3 = dib17**2*(b*(U3-L3)-b*((U3-17.3)**2-(L3-17.3)**2)
