@@ -84,7 +84,7 @@ C     Check number of logs
 
 !check for saw logs
         IF(.NOT.(LMERCH.LT. (MINLEN+TRIM)  !.OR. NOLOGP.LE.0 
-     &    .OR. (NOLOGP .EQ.0 .AND. LEFTOV.LT.(MINLEN+TRIM)))) THEN 
+     &    .OR. (NOLOGP .EQ.0 .AND. LEFTOV.LT.MINLEN))) THEN 
           
             ILOG = 1
             JLOG = NOLOGP
@@ -121,12 +121,12 @@ C         The LEFTOVER need to be calculate here (5/22/2017)
           
          !do we need a check for nologs >0???  
          IF(LMERCH.LT. (MINLEN+TRIM) !.OR. NOLOGS.LE.0 
-     &    .OR. (NOLOGS.EQ.0 .AND. LEFTOV.LT.(MINLEN+TRIM)) ) THEN
+     &    .OR. (NOLOGS.EQ.0 .AND. LEFTOV.LT.MINLEN) ) THEN
           !RETURN
           NOLOGS = 0
          ENDIF   
          !Also check LEFTOV with MINLEN 2023/08/16
-         IF(NOLOGS.GT.0.OR.LEFTOV.GT.(MINLEN+TRIM))THEN  
+         IF(NOLOGS.GT.0.OR.LEFTOV.GE.MINLEN)THEN  
           ILOG = NOLOGP + 1
           JLOG = ILOG + NOLOGS - 1
           IF (JLOG .GT. 20) THEN
@@ -161,7 +161,7 @@ C         The LEFTOVER need to be calculate here (5/22/2017)
         !IF(LEFTOV .GT. (MINLEN+TRIM) .AND. NOLOGS .EQ. 0) NOLOGS = 1
         
         IF(LMERCH.LT. (MINLEN+TRIM) !.OR. NOLOGS.LE.0 
-     &    .OR. (NOLOGS.EQ.0 .AND. LEFTOV.LT.(MINLEN+TRIM)) ) THEN
+     &    .OR. (NOLOGS.EQ.0 .AND. LEFTOV.LT.MINLEN) ) THEN
         !  RETURN
           NOLOGS = 0
         ENDIF
@@ -256,7 +256,7 @@ C
 600     FORMAT (A,F7.1)
       ENDIF
       
-      IF(LEFTOV.GE.(MINLEN+TRIM)) THEN
+      IF(LEFTOV.GE.MINLEN) THEN
         NUMSEG=NUMSEG+1
         JLOG = JLOG+1    
         IF(JLOG .GT. 20) THEN
