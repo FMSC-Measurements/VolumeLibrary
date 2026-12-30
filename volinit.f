@@ -124,6 +124,20 @@ C Test fiaeq2nveleq 2019/08/21
 !      ENDIF
  !     ANY_DEBUG = .TRUE.
  !     DEBUG%MODEL = .TRUE.
+!     Clear the outputs, since not every equation sets all of them.
+!     With CTYPE V, TLOGS and LOGLEN are inputs (variable log cruising).
+      ERRFLAG = 0
+      VOL = 0
+      LOGVOL = 0
+      LOGDIA = 0
+      BOLHT = 0
+      NOLOGP = 0
+      NOLOGS = 0
+      IF(CTYPE.NE.'V') THEN
+          LOGLEN = 0
+          TLOGS = 0
+      ENDIF
+
       IF (ANY_DEBUG) THEN
 	       OPEN (UNIT=LUDBG, FILE='Debug.txt', STATUS='UNKNOWN')
 	       WRITE (LUDBG,1)'Debugging NVEL'
