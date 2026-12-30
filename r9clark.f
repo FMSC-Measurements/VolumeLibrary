@@ -1366,6 +1366,8 @@ cc end of deleted code, start of replacement
         if (xxx .gt. 0.) then 
           stemHt=totHt*(1.-xxx**(1/r))
         endif
+        !a merch top wider than dbh is not above breast height
+        stemHt = min(stemHt, 4.5)
       elseif(Ib.eq.1) then
         xxx = X-(dbhIb**2-stmDib**2)/Z
         if (xxx .gt. 0.) then
