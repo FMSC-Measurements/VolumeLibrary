@@ -173,7 +173,7 @@ C  IF TOP NOT EQUAL TO 0 THEN DEFAULT TO 4 INCH TOP
                V = CVTS
             ENDIF
         ENDIF
-         VOL(4) = ANINT(V*10 + 0.5)/10.0
+         VOL(4) = ANINT(V*10)/10.0
          vol(1) = cvts
 C REDALDER SPECIES
 
@@ -202,6 +202,7 @@ C**************************************************
         TOPC = MTOPP
         CV4 = TARIF * (BA - 0.087266) / 0.912733
         CV8 = CV4 * (0.983 - 0.983 * 0.65**(DE - 8.6))
+        CV8 = MAX(CV8, 0.0)
 
         CVT = TARIF * (0.9679 - 0.1051 * 0.5523**(DE - 1.5)) * 
      >        TERM1 / 0.912733
@@ -239,6 +240,7 @@ C*************************************************
           RS616 = 10.0**RS616L
           SV616 = RS616 * CV6
           RS816 = 0.99 - 0.58 * (0.484**(DE - 9.5))
+          RS816 = MAX(RS816, 0.0)
           SV816 = RS816 * SV616
 
           IF (TOPB.ge.5 .and. topb.lt.7) THEN
@@ -258,6 +260,7 @@ C*************************************************
      >           0.00008025 * TARIF**2 + 11.29598 / DE**2
           XINT6 = R16 * CV6
           R18 = 0.99 - 0.55 * (0.485**(DE - 9.5))
+          R18 = MAX(R18, 0.0)
           XINT8 = R18 * XINT6
 
           IF (TOPB.ge.5 .and. topb.lt.7) THEN
@@ -330,6 +333,7 @@ C************************************************
         ELSE
            CUFTGROS = 0.0
         ENDIF
+        IF (TOPC.GT.DBHOB) CUFTGROS = 0.0
         VOL(4) = CUFTGROS
         VOL(7) = CV4-CUFTGROS
         vol(1) = cvt
@@ -358,6 +362,7 @@ C CUBIC * 5 FOR I-1/4" RULE)
               INTLGROS = 0.0
             ENDIF
             VOL(2) = BDFTGROS
+            VOL(10) = INTLGROS
 
           ELSE
 C START SCRIBNER CALCULATIONS
