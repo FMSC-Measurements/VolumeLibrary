@@ -332,7 +332,7 @@ C           else
                F(I, JRSP) = F(I, JSP)                            
  50          continue
 c                                      Overwrite with regional mods
-             DO 60 IP=1,14
+             DO 60 IP=1,16
                IF(PPSUB(IP).eq.GEOSUB) F(PPSUBF(IP), JRSP) = PPSUBC(IP)
  60          CONTINUE
 C           endif
