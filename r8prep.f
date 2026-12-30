@@ -363,8 +363,8 @@ C
           FCDIB = DBH * FCMIN * .01
           IF (THT.LT.47.5 .AND. FCLSS.LT.FCDIB) FCLSS = FCDIB
           COEFFS%DIB17 = FCLSS
-          COEFFSO%DIB17 = (FCLSS - COEFFS%AFI)/COEFFS%BFI
         ENDIF
+        COEFFSO%DIB17 = (FCLSS - COEFFS%AFI)/COEFFS%BFI
       ELSEIF(upsHt1.GT.0.0)THEN
 c 02/24/2021 not necessary to check Prod. HT to 4 is already set to HT2PRD      
 c        IF(PROD.EQ.'01')THEN
