@@ -715,15 +715,15 @@ C YW Set the total cubic vol to VOL(4) for R2 if MTOPP=0.1 (2022/05/03)
       REAL NVBVOL(15),NVBLOGVOL(7,20),NVBLOGDIA(21,3),NVBLOGLEN(20)
       REAL NVBBOLHT(21),CR,CULL,NVBNOLOGP,NVBNOLOGS
       INTEGER FIASPCD,MRULEFLG,DECAYCD,ERRFLAG2,I,J,NVBTLOGS
-      REAL BRKHT,BRKHTD,DRYBIO(15),GRNBIO(15),Vfactor,Rwood
+      REAL BRKHT,BRKHTD,DRYBIO(15),GRNBIO(15),Vfactor
       CHARACTER*3 SPCD
       TYPE(MERCHRULES)::MERRULES
       INTEGER SPGRPCD,SFTHRD,STEMS,EcoProv
       REAL WDSG, CF, SPGRNWF, SPDRYWF, MC,SPREGNWF,DeadWF,BIOMS(8)
       REAL NVBHT1PRD,NVBHT2PRD, DecayProp,CV15,CULLMSTOP,FOLIAGE,BrchRem
-      REAL WtPrim,WtPrimWd,WtPrimBk,WtTW,WtTWwd,WtTWbk,WtTip,WtMstemNVB
+      REAL WtPrim,WtPrimWd,WtPrimBk,WtTW,WtTWwd,WtTWbk,WtTip
       REAL WtTipWd,WtTipBk,WTStem,WtStemWd,WtStemBk,WF,WF2,WtMerchStem
-      REAL Rprim,WtMstmNVBdry,WtTipDiff,WtTipDiffDry,DenProp,DeadCF
+      REAL Vstem,VstemNVB,WtTipDiff,WtTipDiffDry,DenProp,DeadCF
 
       I3 = 3
       I7 = 7
@@ -938,6 +938,12 @@ C YW Set the total cubic vol to VOL(4) for R2 if MTOPP=0.1 (2022/05/03)
      +     LIVE,CR,CULL,DECAYCD,NVBLOGLEN,NVBLOGDIA,
      +    NVBLOGVOL,NVBBOLHT,NVBTLOGS,NVBNOLOGP,NVBNOLOGS,NVBVOL,
      +    DRYBIO,GRNBIO,ERRFLAG2,FIASPCD,CTYPE)
+          !NSVB total stem volume before cull and missing top
+          VstemNVB = 0
+          CALL NVB_RefSpcData(FIASPCD,SPGRPCD,WDSG,SFTHRD,CF,
+     &        ERRFLAG2,SPGRNWF,SPDRYWF)
+          CALL NVB_Vib(NVBEQN,DBHOB,HTTOT,VstemNVB,ERRFLAG2,
+     &        SPGRPCD,WDSG)
           
           !Recalculate GRNBIO using freen weight factor and VOL from cruise VOLEQ(20241114)
           CALL GetRegnWF(REGN,FORST,FIASPCD,SPGRNWF,DeadWF,PROD)
@@ -975,15 +981,14 @@ C YW Set the total cubic vol to VOL(4) for R2 if MTOPP=0.1 (2022/05/03)
           WtPrim = VOL(4)*WF
           WtTW = VOL(7)*WF2
           WtMerchStem = WtPrim + WtTW
-          Rprim = 1
-          Rwood = 1
-          IF(WtMerchStem.GT.0) Rprim = WtPrim/WtMerchStem
-          WtMstemNVB = GRNBIO(6)+GRNBIO(7)  !+GRNBIO(8)+GRNBIO(9)
-          IF(WtTW.GT.0.0) WtMstemNVB = WtMstemNVB + GRNBIO(8)+GRNBIO(9)
+          !Scale by total stem volume, which does not depend on the logs.
+          !Clark and tariff equations leave the stump out of VOL(1).
+          Vstem = VOL(1)
+          IF(VOL(1).GT.0.AND.(VOLEQ(4:6).EQ.'CLK'.OR.
+     &        VOLEQ(4:6).EQ.'TRF')) Vstem = VOL(1)+VOL(14)
           Vfactor = 1
-          IF(WtMstemNVB.GT.0.AND.WtMerchStem.GT.0) THEN
-              Vfactor=WtMerchStem/WtMstemNVB
-              Rwood = (GRNBIO(6)+GRNBIO(8))/WtMstemNVB
+          IF(WtMerchStem.GT.0.AND.VstemNVB.GT.0.AND.Vstem.GT.0) THEN
+              Vfactor = Vstem/VstemNVB
           !ELSE
           !    WtStem = VOL(1)*WF
           !    IF((GRNBIO(2)+GRNBIO(3)).GT.0) THEN
@@ -997,36 +1002,32 @@ C YW Set the total cubic vol to VOL(4) for R2 if MTOPP=0.1 (2022/05/03)
           IF(Vfactor.LE.0) Vfactor = 1
           DRYBIO = DRYBIO*Vfactor
           GRNBIO = GRNBIO*Vfactor
-          !Reset GRNBIO stem component
-          WtMstmNVBdry = DRYBIO(6)+DRYBIO(7) !+DRYBIO(8)+DRYBIO(9)
-          IF(WtTW.GT.0.0) WtMstmNVBdry=WtMstmNVBdry+DRYBIO(8)+DRYBIO(9)
-          IF(VOL(4).GT.0) THEN
-              GRNBIO(6) = WtPrim*Rwood
-              GRNBIO(7) = WtPrim*(1.0-Rwood)
-              DRYBIO(6) = Rprim*WtMstmNVBdry*Rwood
-              DRYBIO(7) = Rprim*WtMstmNVBdry*(1.0-Rwood)
-          ELSE
+          !Components 4 to 11 are sections of the stem, so they keep
+          !the wood lost to trim. If the volume equation has no sawlogs
+          !or no topwood, that section goes to the one above.
+          IF(VOL(4).LE.0) THEN
+              GRNBIO(8) = GRNBIO(8) + GRNBIO(6)
+              GRNBIO(9) = GRNBIO(9) + GRNBIO(7)
+              DRYBIO(8) = DRYBIO(8) + DRYBIO(6)
+              DRYBIO(9) = DRYBIO(9) + DRYBIO(7)
               GRNBIO(6) = 0
               GRNBIO(7) = 0
               DRYBIO(6) = 0
               DRYBIO(7) = 0
           ENDIF
-          IF(VOL(7).GT.0) THEN
-              GRNBIO(8) = WtTW*Rwood
-              GRNBIO(9) = WtTW*(1.0-Rwood)
-              DRYBIO(8) = (1.0-Rprim)*WtMstmNVBdry*Rwood
-              DRYBIO(9) = (1.0-Rprim)*WtMstmNVBdry*(1.0-Rwood)
-          ELSE
-              IF(GRNBIO(8).GT.0.OR.GRNBIO(9).GT.0) THEN
-                  GRNBIO(10) = GRNBIO(10) + GRNBIO(8)
-                  GRNBIO(11) = GRNBIO(11) + GRNBIO(9)
-                  DRYBIO(10) = DRYBIO(10) + DRYBIO(8)
-                  DRYBIO(11) = DRYBIO(11) + DRYBIO(9)
-              ENDIF
+          IF(VOL(7).LE.0) THEN
+              GRNBIO(10) = GRNBIO(10) + GRNBIO(8)
+              GRNBIO(11) = GRNBIO(11) + GRNBIO(9)
+              DRYBIO(10) = DRYBIO(10) + DRYBIO(8)
+              DRYBIO(11) = DRYBIO(11) + DRYBIO(9)
               GRNBIO(8) = 0
               GRNBIO(9) = 0
               DRYBIO(8) = 0
               DRYBIO(9) = 0
+          ELSEIF(WF.GT.0) THEN
+              !Topwood can have its own green weight factor
+              GRNBIO(8) = GRNBIO(8)*WF2/WF
+              GRNBIO(9) = GRNBIO(9)*WF2/WF
           ENDIF
           !IF(VOL(15).GT.0) THEN
           !    WtTip = VOL(15)*WF2
