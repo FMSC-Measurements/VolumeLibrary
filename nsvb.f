@@ -464,6 +464,7 @@ C--   USE DIB AT DBHOB FOR LARGE END BUTT LOG
                Vtwib2 = 0.0
                Vtwob2 = 0.0
                Vtwbk2 = 0.0
+               Rmrch2 = Rsaw2
                HTmrch = HT1PRD
            ENDIF
 
@@ -486,7 +487,7 @@ C--   USE DIB AT DBHOB FOR LARGE END BUTT LOG
 700   CONTINUE
       ! tip volume
       !IF(NLOGS.GT.0) R = Rmrch
-      IF(CTYPE.EQ.'I'.OR.CTYPE.EQ.'i')THEN
+      IF(CTYPE.EQ.'I'.OR.CTYPE.EQ.'i'.OR.CTYPE.EQ.'B')THEN
           R = Rmrch2
       ELSE
           R = Rmrch
