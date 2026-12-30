@@ -814,7 +814,7 @@ C Total foliage dry weight from TableS6
      & SPGRPCD,WDSG )
       IMPLICIT NONE
       CHARACTER*11 VOLEQ
-      INTEGER I,EQN,ERRFLG,SPCD,SPGRPCD,CoefCnt  
+      INTEGER I,EQN,ERRFLG,SPCD,SPGRPCD,CoefCnt,NVB_CODE
       REAL D, H, VW, WDSG, SPcoef(CoefCnt,13),JKcoef(9,5)
       REAL a,a0,a1,b,b0,b1,b2,c,c1
       
@@ -829,7 +829,7 @@ C Total foliage dry weight from TableS6
           ERRFLG = 4
           RETURN
       ENDIF
-      READ (VOLEQ(8:10),'(i3)') SPCD
+      SPCD = NVB_CODE(VOLEQ(8:10))
       IF(SPCD.GT.0.AND.SPCD.LT.10)THEN
           !SPCD is Jenkins group code
           CALL JKEQCOEF(SPCD,JKcoef,EQN,a,b,c)
@@ -959,24 +959,43 @@ C     FIND THE SPECIES GROUP CODE FROM THE ARRAY
       RETURN
       END
 !----------------------------------------------------------------------
+! Get the number in a code of up to 3 characters. This gives the same
+! number as READ with an I format, which is slow to call for every tree.
+      INTEGER FUNCTION NVB_CODE(CODE)
+      IMPLICIT NONE
+      CHARACTER*(*) CODE
+      INTEGER I
+      NVB_CODE = 0
+      DO I = 1, LEN(CODE)
+          IF(CODE(I:I).GE.'0'.AND.CODE(I:I).LE.'9')THEN
+              NVB_CODE = NVB_CODE*10 + ICHAR(CODE(I:I)) - ICHAR('0')
+          ELSEIF(CODE(I:I).NE.' ')THEN
+              !Signs and invalid characters
+              READ (CODE,'(i3)') NVB_CODE
+              RETURN
+          ENDIF
+      END DO
+      RETURN
+      END
+!----------------------------------------------------------------------
 ! Get the equation coefficients for SPCD
       SUBROUTINE SPEQCOEF(VOLEQ,TOTROW,SPCOEF,SPCD,
      & equation,a,a0,a1,b,b0,b1,b2,c,c1)
       IMPLICIT NONE
       CHARACTER*11 VOLEQ
-      INTEGER SPCD,DIVISION,STDORG,TOTROW,equation,I,DONE
+      INTEGER SPCD,DIVISION,STDORG,TOTROW,equation,I,DONE,NVB_CODE
       REAL SPCOEF(TOTROW,13),a,a0,a1,b,b0,b1,b2,c,c1
       
       STDORG = 0
       equation = 0
       DONE = 0
-      READ (VOLEQ(8:10),'(i3)') SPCD
+      SPCD = NVB_CODE(VOLEQ(8:10))
       DO I = 5, 7
           IF(VOLEQ(I:I).LT.'0'.OR.VOLEQ(I:I).GT.'9')THEN
               VOLEQ(I:I) = '0'
           ENDIF
       END DO
-      READ (VOLEQ(5:6), '(i2)') DIVISION
+      DIVISION = NVB_CODE(VOLEQ(5:6))
       DIVISION = DIVISION*10
       IF(VOLEQ(4:4).EQ.'M') DIVISION = DIVISION+1000
       IF(LEN_TRIM(VOLEQ).EQ.11.AND.VOLEQ(11:11).EQ.'P') STDORG = 1
@@ -1513,7 +1532,7 @@ C     FIND THE SPECIES GROUP CODE FROM THE ARRAY
       !get species regional weight factor
       SUBROUTINE GetRegnWF(REGN,FORST,SPCD,WtFac,DeadWF,PROD)
       IMPLICIT NONE
-      INTEGER REGN, SPCD,DONE,I,IFORST
+      INTEGER REGN, SPCD,DONE,I,IFORST,NVB_CODE
       CHARACTER*2 FORST,PROD
       REAL WtFac,DeadWF,WtFac2
       INCLUDE 'regndftdata.inc'
@@ -1524,7 +1543,7 @@ C     FIND THE SPECIES GROUP CODE FROM THE ARRAY
       WtFac = 0
       WtFac2 = 0
       DeadWF = 0
-      READ(FORST,'(i2)') IFORST
+      IFORST = NVB_CODE(FORST)
       IF(REGN.EQ.0) DONE = -1  
       DO WHILE (DONE.EQ.0)
          I = I + 1
