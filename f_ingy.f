@@ -957,14 +957,14 @@ c      doug fir
         FDBT_C2 = dbh-(-0.06933188 + 0.8981755 * dbh)
         return
 c     region 3 dougfir 
-      else if(jsp.eq.1 .and. geosub.eq.'03')then
+      else if(jspr.eq.1 .and. geosub.eq.'03')then
         FDBT_C2 = dbh-(-0.008020069+0.853465707 * DBH)
         return
 c      white fir      
       else if (jspr .eq. 3 .and. geosub .eq. '15') then
         FDBT_C2 = dbh-(0.35929539+ 0.9213101* dbh - 0.2543261*log(dbh))
         return
-      else if(jsp.eq.3 .and. geosub.eq.'03')then        
+      else if(jspr.eq.3 .and. geosub.eq.'03')then        
 c       region 3 white fir
         FDBT_C2 = dbh-(-0.2137925258 + 0.880382786*DBH)
         return
