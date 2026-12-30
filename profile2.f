@@ -102,6 +102,7 @@ C     Temp variable for BEH equation
      +      AVGZ2,HTREF,DBTBH,BTR,LOGDIA,BOLHT,LOGLEN,LOGVOL,VOL,
      +      TLOGS, NOLOGP,NOLOGS,CUTFLG,BFPFLG,CUPFLG,CDPFLG,SPFLG,
      +      DRCOB,CTYPE,FCLASS,PROD,ERRFLAG)
+      MRULEMOD = 'N'
 
       GOTO 1000
 ! The following codes are duplicated from PROFILE subroutine and will be deleted!

@@ -91,6 +91,7 @@ C_______________________________________________________________________
      +    VOL,LOGVOL,LOGDIA,LOGLEN,BOLHT,TLOGS,NOLOGP,NOLOGS,CUTFLG,
      +    BFPFLG,CUPFLG,CDPFLG,SPFLG,CONSPEC,PROD,HTTFLL,LIVE,
      +    BA,SI,CTYPE,ERRFLAG,IDIST)
+      MRULEMOD = 'N'
       GOTO 4000
          		
 ! The following codes are almost duplicated from VOLINIT1 and will be deleted 2017/03/17

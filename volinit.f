@@ -774,6 +774,9 @@ C YW Set the total cubic vol to VOL(4) for R2 if MTOPP=0.1 (2022/05/03)
           NEWBTR = MERRULES%BTR
           NEWDBTBH = MERRULES%DBTBH
           NEWMINBFD = MERRULES%MINBFD 
+      ELSE
+         !A call that failed may have left this on
+         MRULEMOD = 'N'
       ENDIF
       !Reset the species code for R10 second grow species(2024/10/07)
       IF(FIASPCD.EQ.2042) FIASPCD = 42
